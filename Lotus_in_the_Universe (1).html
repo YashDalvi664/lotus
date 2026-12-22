@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lotus in the Universe</title>
+<meta name="description" content="A full 3D pink lotus formed entirely from pink letters and symbols, with naturally arranged overlapping pointed petals in three whorls, a golden glyph seed centre and a slender green character stem, turning in a black starry universe. Touch the lotus to read “Hello” in 48 languages.">
+<meta name="claude:search" content="A full, upright 3D pink lotus made entirely from floating text characters. Pink glyphs form broad, pointed, overlapping petals arranged in three realistic staggered whorls around a golden character-built seed centre, with a slender green glyph stem and no leaves, slowly rotating in a black starry universe. Hovering or tapping the lotus zooms in and shows 'Hello' in 48 languages, with next and previous buttons. Tilting a phone moves the view like a window into the scene. A romantic gift page that works on phones.">
+<meta property="og:title" content="Lotus in the Universe">
+<meta property="og:description" content="Among all the stars, a sacred lotus — for you. Touch it to read “Hello” in 48 languages.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%B7%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--glow:rgba(255,248,220,.92);--mist:rgba(244,239,220,.9);--line:rgba(238,230,198,.34);--lotus-accent:#f4a6c1;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{font-family:'Cormorant Garamond','Noto Serif',serif;color:var(--mist);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;margin:0}
+:focus-visible{outline:2px solid var(--mist);outline-offset:3px}
+
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none;opacity:0;transition:opacity 1.6s ease}
+body.ready canvas{opacity:1}
+body.hot canvas{cursor:pointer}
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s;
+background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.62) 26%,rgba(0,0,0,0) 56%)}
+body.zoom #veil{opacity:1}
+
+/* caption + hint (before the lotus is opened) */
+#cap{position:fixed;left:0;right:0;z-index:2;top:calc(var(--st) + clamp(20px,5.5vh,48px));margin:0;padding:0 max(6vw,var(--sl));
+text-align:center;pointer-events:none;font-style:italic;font-weight:500;font-size:clamp(1.15rem,3.6vw,1.55rem);letter-spacing:.03em;line-height:1.35;text-wrap:balance;
+opacity:0;transition:opacity .6s}
+body.ready:not(.zoom) #cap{opacity:.92;transition:opacity 1.6s 2.2s}
+.pill{background:rgba(22,4,14,.44);border:1px solid var(--line);border-radius:999px;cursor:pointer;
+-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s,border-color .25s,background .25s}
+@media (hover:hover){.pill:hover{border-color:rgba(255,185,211,.72);background:rgba(70,12,36,.56)}}
+.pill:active{background:rgba(96,18,48,.62)}
+#hint{position:fixed;left:50%;z-index:3;transform:translateX(-50%);bottom:calc(var(--sb) + clamp(28px,9vh,80px));
+padding:.7em 1.6em;font-size:clamp(1.15rem,3.4vw,1.4rem);letter-spacing:.03em;white-space:nowrap;
+opacity:0;visibility:hidden;animation:ring 3.4s ease-in-out infinite}
+body.hintok:not(.zoom) #hint{opacity:1;visibility:visible;transition:opacity .9s .5s,visibility 0s}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(243,231,189,0)}50%{box-shadow:0 0 22px 2px rgba(243,231,189,.28)}}
+
+#tip{position:fixed;left:0;right:0;z-index:2;margin:0;padding:0 max(6vw,var(--sl));text-align:center;pointer-events:none;
+bottom:calc(var(--sb) + clamp(28px,9vh,80px) + 66px);font-style:italic;font-weight:500;font-size:clamp(1rem,3vw,1.2rem);letter-spacing:.03em;opacity:0;transition:opacity 1s}
+body.tipon:not(.zoom) #tip{opacity:.8}
+
+/* message (after the lotus is opened) */
+#close{position:fixed;z-index:3;top:calc(var(--st) + 14px);right:calc(var(--sr) + 14px);width:48px;height:48px;display:grid;place-items:center;padding:0;opacity:0;visibility:hidden}
+body.zoom #close{opacity:1;visibility:visible;transition:opacity .5s .5s,border-color .25s,background .25s,visibility 0s}
+#msg{position:fixed;left:0;right:0;z-index:2;bottom:calc(var(--sb) + clamp(14px,3.5vh,36px));padding:0 max(5vw,var(--sl)) 0 max(5vw,var(--sr));
+display:flex;flex-direction:column;align-items:center;gap:clamp(.9rem,2.6vh,1.5rem);text-align:center;pointer-events:none;
+opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+body.zoom #msg{opacity:1;visibility:visible;transition:opacity .7s .35s,visibility 0s}
+#ph{margin:0;max-width:min(92vw,20em);font-weight:600;font-size:clamp(1.8rem,6.6vw,3.7rem);line-height:1.22;color:#fff;text-wrap:balance;overflow-wrap:anywhere;
+text-shadow:0 0 14px var(--glow),0 0 46px rgba(255,245,210,.38),0 2px 10px rgba(0,0,0,.8);
+opacity:0;transform:translateY(12px);filter:blur(8px);transition:opacity .45s,transform .45s,filter .45s}
+#ph.in{opacity:1;transform:none;filter:none}
+#meta{pointer-events:auto;display:flex;align-items:center;gap:.5rem;width:min(94vw,27rem)}
+#meta button{flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0}
+#lgw{flex:1;min-width:0;display:grid;gap:.55rem}
+#lg{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;font-size:clamp(1.05rem,3vw,1.25rem);letter-spacing:.03em;white-space:nowrap}
+#lc{opacity:.65;font-size:.9em}
+#bar{display:block;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+#bar b{display:block;height:100%;width:0;background:var(--lotus-accent);box-shadow:0 0 8px var(--lotus-accent);transition:width .5s ease}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+#fb{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:.6rem;padding:0 8vw;text-align:center;font-size:1.3rem;line-height:1.4}
+#fb[hidden]{display:none}
+#fb b{font-size:3rem;font-weight:500}
+
+@media (max-height:480px) and (orientation:landscape){
+ #cap{top:calc(var(--st) + 10px);font-size:1.05rem}
+ #hint{bottom:calc(var(--sb) + 14px)}
+ #ph{font-size:clamp(1.4rem,4.2vw,2.3rem)}
+ #msg{gap:.5rem}
+ #meta button{width:42px;height:42px}
+}
+@media (prefers-reduced-motion:reduce){
+ #ph{transform:none;filter:none;transition:opacity .2s}
+ #hint{animation:none}
+ canvas{transition-duration:.3s}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<p id="cap">among all the stars, a lotus flower &mdash; for you</p>
+<p id="tip">tilt your phone to look around</p>
+<button id="hint" class="pill" type="button">hover over the lotus</button>
+<button id="close" class="pill" type="button" aria-label="Close and return to the lotus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<section id="msg" aria-live="polite" aria-label="Hello, in 48 languages">
+ <p id="ph"></p>
+ <div id="meta">
+  <button id="prev" class="pill" type="button" aria-label="Previous language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="lgw"><div id="lg"><span id="ln"></span><span id="lc"></span></div><i id="bar"><b></b></i></div>
+  <button id="next" class="pill" type="button" aria-label="Next language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ </div>
+</section>
+<div id="fb" hidden><b>&#129419;</b><span>This page needs WebGL to draw the lotus.<br>Please update your browser, or open the link in Chrome, Safari or Firefox.</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const T=window.THREE,$=id=>document.getElementById(id);
+if(!T){$("fb").hidden=false;$("hint").hidden=true;return}
+const L=[["English","Hello"],["Hindi","नमस्ते"],["Spanish","Hola"],["French","Bonjour"],["Japanese","こんにちは"],["Arabic","مرحبًا"],["German","Hallo"],["Marathi","नमस्कार"],["Italian","Ciao"],["Korean","안녕하세요"],["Portuguese","Olá"],["Chinese","你好"],["Russian","Привет"],["Tamil","வணக்கம்"],["Turkish","Merhaba"],["Greek","Γεια σου"],["Bengali","নমস্কার"],["Dutch","Hallo"],["Hebrew","שלום"],["Swedish","Hej"],["Telugu","నమస్కారం"],["Polish","Cześć"],["Thai","สวัสดี"],["Persian","سلام"],["Vietnamese","Xin chào"],["Gujarati","નમસ્તે"],["Indonesian","Halo"],["Urdu","سلام"],["Swahili","Jambo"],["Punjabi","ਸਤ ਸ੍ਰੀ ਅਕਾਲ"],["Finnish","Hei"],["Kannada","ನಮಸ್ಕಾರ"],["Norwegian","Hei"],["Ukrainian","Привіт"],["Malayalam","നമസ്കാരം"],["Danish","Hej"],["Czech","Ahoj"],["Romanian","Salut"],["Hungarian","Szia"],["Nepali","नमस्कार"],["Catalan","Hola"],["Zulu","Sawubona"],["Afrikaans","Hallo"],["Filipino","Kumusta"],["Welsh","Helo"],["Irish","Dia duit"],["Icelandic","Halló"],["Latin","Salve"]];
+const RTL=["Arabic","Hebrew","Persian","Urdu"];
+const LC={English:"en",Hindi:"hi",Spanish:"es",French:"fr",Japanese:"ja",Arabic:"ar",German:"de",Marathi:"mr",Italian:"it",Korean:"ko",Portuguese:"pt",Chinese:"zh-Hans",Russian:"ru",Tamil:"ta",Turkish:"tr",Greek:"el",Bengali:"bn",Dutch:"nl",Hebrew:"he",Swedish:"sv",Telugu:"te",Polish:"pl",Thai:"th",Persian:"fa",Vietnamese:"vi",Gujarati:"gu",Indonesian:"id",Urdu:"ur",Swahili:"sw",Punjabi:"pa",Finnish:"fi",Kannada:"kn",Norwegian:"nb",Ukrainian:"uk",Malayalam:"ml",Danish:"da",Czech:"cs",Romanian:"ro",Hungarian:"hu",Nepali:"ne",Catalan:"ca",Zulu:"zu",Afrikaans:"af",Filipino:"fil",Welsh:"cy",Irish:"ga",Icelandic:"is",Latin:"la"};
+
+const body=document.body,cv=$("cv");
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:"high-performance"})}
+catch(err){$("fb").hidden=false;$("hint").hidden=true;return}
+let PR=Math.min(devicePixelRatio||1,2),W=1,H=1;
+renderer.setClearColor(0x000000);
+const scene=new T.Scene();
+const camera=new T.PerspectiveCamera(45,1,.1,400);
+const uScale={value:0},uK={value:0};
+function fit(){W=Math.max(1,cv.clientWidth);H=Math.max(1,cv.clientHeight);
+  renderer.setPixelRatio(PR);renderer.setSize(W,H,false);
+  camera.aspect=W/H;camera.updateProjectionMatrix();
+  uScale.value=H*PR/(2*Math.tan(22.5*Math.PI/180))}
+fit();
+if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);else addEventListener("resize",fit);
+
+/* glyph atlas: the lotus is built from these characters */
+const GLY=["I","l","o","v","e","y","u","r","c","m","p","a","n","♥","❤","♡","愛","爱","प","म","ح","ب","Л","Ю","Α","Ω","사","랑","あ","❀","✿","♥","ү","ற","త","ל"];
+const ac=document.createElement('canvas');ac.width=ac.height=1024;
+const ax=ac.getContext('2d');ax.fillStyle='#fff';ax.textAlign='center';ax.textBaseline='middle';
+ax.font='bold 92px "Noto Sans","Segoe UI","Helvetica Neue",Arial,sans-serif';
+GLY.forEach((g,i)=>ax.fillText(g,(i%8)*128+64,Math.floor(i/8)*128+68));
+const atlas=new T.CanvasTexture(ac);
+
+const VS=`attribute vec3 aColor;attribute float aGlyph;attribute float aSize;
+uniform float uScale;uniform float uLit;uniform float uK;
+varying vec3 vC;varying float vG;
+void main(){
+  vec4 wp=modelMatrix*vec4(position,1.);vec4 mv=viewMatrix*wp;
+  vec3 n=normalize(mat3(modelMatrix)*normal);
+  vec3 V=normalize(cameraPosition-wp.xyz);
+  float d=abs(dot(n,normalize(vec3(.35,.9,.7))));
+  float rim=pow(1.-abs(dot(n,V)),2.);
+  float lit=mix(1.,.38+.8*d+.45*rim,uLit);
+  vC=aColor*lit;vG=aGlyph;
+  gl_PointSize=max(2.,aSize*uK*uScale/-mv.z);
+  gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform sampler2D uTex;varying vec3 vC;varying float vG;
+void main(){
+  float i=floor(vG+.5);vec2 c=vec2(mod(i,8.),floor(i/8.));
+  float a=texture2D(uTex,vec2((c.x+gl_PointCoord.x)/8.,1.-(c.y+gl_PointCoord.y)/8.)).a;
+  if(a<.4)discard;
+  gl_FragColor=vec4(vC*(.7+.3*a),1.);}`;
+function mat(lit){return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{uTex:{value:atlas},uScale,uK,uLit:{value:lit}}})}
+
+/* ---------- stars: pure black sky ---------- */
+const dc=document.createElement('canvas');dc.width=dc.height=64;
+const dg=dc.getContext('2d'),gr=dg.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');
+dg.fillStyle=gr;dg.fillRect(0,0,64,64);const dot=new T.CanvasTexture(dc);
+const sp=new Float32Array(3600*3),sc=new Float32Array(3600*3),cc=new T.Color();
+for(let i=0;i<3600;i++){const r=70+Math.random()*150,a=Math.random()*6.2832,p=Math.acos(2*Math.random()-1);
+  sp.set([r*Math.sin(p)*Math.cos(a),r*Math.cos(p),r*Math.sin(p)*Math.sin(a)],i*3);
+  cc.set([0xffffff,0xcfe0ff,0xffe6ee][i%3]).multiplyScalar(.3+Math.random()*.7);sc.set([cc.r,cc.g,cc.b],i*3)}
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('color',new T.BufferAttribute(sc,3));
+const stars=new T.Points(sg,new T.PointsMaterial({size:.8,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+scene.add(stars);
+
+/* ---------- character-built 3D pink lotus ----------
+   Every visible petal is formed from individual pink letters and symbols.
+   The glyphs sit on curved petal surfaces arranged as three overlapping,
+   staggered whorls, so the bloom reads as a real lotus rather than a disk. */
+const tilt=new T.Group(),spin=new T.Group(),lotusRoot=new T.Group();
+tilt.add(spin);spin.add(lotusRoot);scene.add(tilt);
+
+const petalGlyphs={
+  deep:new T.Color(0xb91f60),
+  base:new T.Color(0xd93678),
+  pink:new T.Color(0xec6799),
+  light:new T.Color(0xf58fb2),
+  edge:new T.Color(0xc93670)
+};
+const glyphPositions=[],glyphNormals=[],glyphColors=[],glyphIndices=[],glyphSizes=[];
+function pushFlowerGlyph(x,y,z,nx,ny,nz,color,size,glyph){
+  glyphPositions.push(x,y,z);glyphNormals.push(nx,ny,nz);
+  glyphColors.push(color.r,color.g,color.b);glyphSizes.push(size);
+  glyphIndices.push(glyph==null?Math.floor(Math.random()*GLY.length):glyph);
+}
+const blendColor=new T.Color();
+
+/* A petal is a curved, tapered blade.  Samples are staggered across its
+   surface; only the letters themselves are rendered, leaving the dark
+   gaps between petals to define their individual shapes. */
+function addCharacterPetal(cfg){
+  const {length,width,baseRadius,baseY,rise,angle,curve=0.10,tone=1}=cfg;
+  const rows=25;
+  for(let j=0;j<rows;j++){
+    const t=.025+(j/(rows-1))*.95;
+    const profile=Math.pow(Math.sin(Math.PI*Math.pow(t,.78)),.82);
+    const across=Math.max(1,Math.round(5.8*profile));
+    const radial=baseRadius+length*t;
+    const theta=angle+curve*t+.018*Math.sin(Math.PI*t);
+    const ca=Math.cos(theta),sa=Math.sin(theta);
+    for(let k=-across;k<=across;k++){
+      /* Stagger rows to make a petal-like woven field of characters. */
+      let u=k/across+(j%2?.045:-.045);
+      u=Math.max(-1,Math.min(1,u));
+      const side=u*width*profile;
+      const x=radial*ca-side*sa;
+      const z=radial*sa+side*ca;
+      const y=baseY+rise*Math.pow(t,1.16)
+        +.105*profile*Math.pow(Math.abs(u),1.7)
+        +.022*Math.sin(Math.PI*t)*(1-u*u);
+
+      /* Pink petal gradient: darker at the throat, luminous at the tip,
+         with a soft lighter midline and slightly deeper outer edges. */
+      if(t<.25)blendColor.copy(petalGlyphs.deep).lerp(petalGlyphs.base,t/.25);
+      else if(t<.72)blendColor.copy(petalGlyphs.base).lerp(petalGlyphs.pink,(t-.25)/.47);
+      else blendColor.copy(petalGlyphs.pink).lerp(petalGlyphs.light,(t-.72)/.28);
+      if(Math.abs(u)>.78)blendColor.lerp(petalGlyphs.edge,(Math.abs(u)-.78)*.62);
+      else blendColor.lerp(petalGlyphs.light,(1-Math.abs(u))*.11);
+      blendColor.multiplyScalar(tone*(.96+Math.random()*.08));
+
+      /* Surface normal points broadly out from the flower centre. */
+      const nx=ca*.78,ny=.36+Math.abs(u)*.12,nz=sa*.78;
+      const glyphSize=.047+Math.random()*.012;
+      pushFlowerGlyph(x,y,z,nx,ny,nz,blendColor,glyphSize);
+    }
+  }
+}
+
+/* Outer petals are long and open; the middle layer fills their gaps; the
+   shorter inner petals lift upward to form the characteristic lotus cup. */
+function addWhorl(count,config,phase){
+  for(let i=0;i<count;i++){
+    const a=phase+i*Math.PI*2/count;
+    const tone=.96+(i%3)*.025;
+    addCharacterPetal({...config,angle:a,tone});
+  }
+}
+addWhorl(10,{length:1.12,width:.245,baseRadius:.045,baseY:.30,rise:.52,curve:.11},Math.PI/10);
+addWhorl(9,{length:.91,width:.225,baseRadius:.055,baseY:.405,rise:.78,curve:.12},0);
+addWhorl(7,{length:.68,width:.195,baseRadius:.065,baseY:.515,rise:1.00,curve:.13},Math.PI/7);
+
+/* Golden seed receptacle made from warm gold glyphs, nestled inside the
+   rising inner petals instead of sitting like a large bead on top. */
+const goldA=new T.Color(0xd8a342),goldB=new T.Color(0xffd477),goldC=new T.Color(0xb77a2b);
+for(let ring=0;ring<=7;ring++){
+  const r=.018+ring*.016;
+  const count=ring===0?1:Math.max(8,ring*9);
+  for(let k=0;k<count;k++){
+    const a=k/count*Math.PI*2+ring*.23;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const y=.80-.055*(r/.13)*(r/.13);
+    const c=goldA.clone().lerp(goldB,.25+.45*(1-r/.14));
+    if(k%5===0)c.lerp(goldC,.20);
+    pushFlowerGlyph(x,y,z,Math.cos(a)*.3,.9,Math.sin(a)*.3,c,.045+Math.random()*.009);
+  }
+}
+/* Small golden stamens form a delicate ring around the seed head. */
+for(let i=0;i<24;i++){
+  const a=i/24*Math.PI*2,r=.155;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const y=.795+.025*Math.sin(a*3);
+  pushFlowerGlyph(x,y,z,Math.cos(a),.55,Math.sin(a),goldB,.042+Math.random()*.008);
+}
+
+/* A slender curved green stalk, also lightly formed from green characters. */
+const stemCurve=new T.CatmullRomCurve3([
+  new T.Vector3(0,.30,0),new T.Vector3(.018,-.20,-.012),
+  new T.Vector3(-.018,-.78,-.045),new T.Vector3(.012,-1.42,-.07)
+]);
+const greenA=new T.Color(0x287a49),greenB=new T.Color(0x58aa69);
+for(let j=0;j<52;j++){
+  const t=j/51,p=stemCurve.getPoint(t);
+  for(let k=0;k<3;k++){
+    const a=k*Math.PI*2/3+t*1.1;
+    const c=greenA.clone().lerp(greenB,.25+.35*Math.sin(t*Math.PI));
+    pushFlowerGlyph(p.x+Math.cos(a)*.022,p.y,p.z+Math.sin(a)*.022,
+      Math.cos(a),.18,Math.sin(a),c,.043+Math.random()*.006);
+  }
+}
+
+const flowerGeometry=new T.BufferGeometry();
+flowerGeometry.setAttribute('position',new T.Float32BufferAttribute(glyphPositions,3));
+flowerGeometry.setAttribute('normal',new T.Float32BufferAttribute(glyphNormals,3));
+flowerGeometry.setAttribute('aColor',new T.Float32BufferAttribute(glyphColors,3));
+flowerGeometry.setAttribute('aGlyph',new T.Float32BufferAttribute(glyphIndices,1));
+flowerGeometry.setAttribute('aSize',new T.Float32BufferAttribute(glyphSizes,1));
+flowerGeometry.computeBoundingSphere();
+const flowerCharacters=new T.Points(flowerGeometry,mat(1));
+flowerCharacters.frustumCulled=false;lotusRoot.add(flowerCharacters);
+
+/* Invisible interaction target covers the full flower and upper stalk. */
+const hit=new T.Mesh(new T.SphereGeometry(1.55,18,14),
+  new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+hit.position.y=.18;spin.add(hit);
+
+/* Soft pink aura and a sparse orbit of floating characters around the lotus. */
+const ar=document.createElement('canvas');ar.width=ar.height=128;
+const ag=ar.getContext('2d'),agr=ag.createRadialGradient(64,64,0,64,64,64);
+agr.addColorStop(0,'rgba(255,125,180,.28)');
+agr.addColorStop(.45,'rgba(213,70,130,.12)');
+agr.addColorStop(1,'rgba(110,25,65,0)');
+ag.fillStyle=agr;ag.fillRect(0,0,128,128);
+const aura=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ar),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+aura.position.set(0,.48,-1.2);aura.scale.setScalar(5.7);tilt.add(aura);
+const dn=220,dp=[],dcl=[],dgl=[],dsz=[],dnr=[];
+for(let i=0;i<dn;i++){
+  const r=2.15+Math.random()*3.0,a=Math.random()*6.28,y=(Math.random()-.5)*5.4;
+  dp.push(Math.cos(a)*r,y,Math.sin(a)*r);dnr.push(0,1,0);
+  const c=new T.Color([0xff9fc1,0xffc5d9,0xf5a0bd][i%3]).multiplyScalar(.65);
+  dcl.push(c.r,c.g,c.b);dgl.push(Math.floor(Math.random()*GLY.length));dsz.push(.075+Math.random()*.04);
+}
+const dgeo=new T.BufferGeometry();
+dgeo.setAttribute('position',new T.Float32BufferAttribute(dp,3));
+dgeo.setAttribute('normal',new T.Float32BufferAttribute(dnr,3));
+dgeo.setAttribute('aColor',new T.Float32BufferAttribute(dcl,3));
+dgeo.setAttribute('aGlyph',new T.Float32BufferAttribute(dgl,1));
+dgeo.setAttribute('aSize',new T.Float32BufferAttribute(dsz,1));
+const dust=new T.Points(dgeo,mat(0));dust.frustumCulled=false;tilt.add(dust);
+
+/* ---------- interaction ---------- */
+const ray=new T.Raycaster(),mv=new T.Vector2(),N=L.length;
+const hint=$("hint"),closeB=$("close"),prevB=$("prev"),nextB=$("next"),ph=$("ph"),ln=$("ln"),lc=$("lc"),bar=$("bar").firstElementChild;
+const touch=matchMedia("(hover:none)").matches,RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(touch){hint.textContent="tap the lotus";hit.scale.setScalar(1.3)}
+let mx=0,my=0,tx=0,ty=0,lastHit=-9,pinned=false,open=false,cur=-1,swapT=0,autoT=0;
+function pick(e){mv.set(e.clientX/W*2-1,-(e.clientY/H)*2+1);ray.setFromCamera(mv,camera);return ray.intersectObject(hit).length>0}
+
+addEventListener("pointermove",e=>{tx=e.clientX/W*2-1;ty=e.clientY/H*2-1;
+  if(e.pointerType==="touch")return;
+  const h=pick(e);body.classList.toggle("hot",h);if(h)lastHit=performance.now()/1000});
+const rest=e=>{if(e.pointerType==="touch"){tx=0;ty=0}};
+addEventListener("pointerup",rest);addEventListener("pointercancel",rest);
+cv.addEventListener("pointerdown",e=>{if(!pick(e))return;if(open)go(1);pinned=true});
+
+/* one language at a time; the old one fades out before the next fades in */
+function show(){
+  clearTimeout(swapT);clearTimeout(autoT);
+  const wait=ph.classList.contains("in")?380:120;ph.classList.remove("in");
+  swapT=setTimeout(()=>{const d=L[cur];
+    ph.textContent=d[1];ph.lang=LC[d[0]]||"";ph.dir=RTL.includes(d[0])?"rtl":"ltr";
+    ln.textContent=d[0];lc.textContent=(cur+1)+" of "+N;bar.style.width=((cur+1)/N*100)+"%";
+    ph.classList.add("in");
+    if(!RM)autoT=setTimeout(()=>go(1),3800)},wait)}
+function go(d){cur=((cur+d)%N+N)%N;show()}
+function setOpen(on){open=on;body.classList.toggle("zoom",on);
+  if(on)go(1);else{clearTimeout(swapT);clearTimeout(autoT);ph.classList.remove("in")}}
+function closeAll(){const f=document.activeElement;pinned=false;lastHit=-9;setOpen(false);
+  if(f&&f.closest&&f.closest("#msg,#close"))hint.focus({preventScroll:true})}
+hint.addEventListener("click",()=>{pinned=true;setOpen(true);closeB.focus({preventScroll:true})});
+closeB.addEventListener("click",closeAll);
+nextB.addEventListener("click",()=>go(1));prevB.addEventListener("click",()=>go(-1));
+addEventListener("keydown",e=>{if(!open)return;
+  if(e.key==="Escape")closeAll();else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+
+/* ---------- gyro: tilt the phone to look around the lotus ---------- */
+let gx=0,gy=0,gOn=false,gAsk=false,gCal=false,gb0=0,gg0=0,tipDone=false;
+const needAsk=typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function onTilt(e){
+  if(e.beta==null||e.gamma==null)return;
+  if(!gCal){gb0=e.beta;gg0=e.gamma;gCal=true}                       /* first reading = neutral pose */
+  gb0+=(e.beta-gb0)*.004;gg0+=(e.gamma-gg0)*.004;                    /* neutral pose follows you slowly */
+  const db=clamp(e.beta-gb0,-45,45)/22,dg=clamp(e.gamma-gg0,-45,45)/22;
+  const a=(((screen.orientation&&screen.orientation.angle)||window.orientation||0)%360+360)%360;
+  if(a===90){gx=db;gy=dg}else if(a===270){gx=-db;gy=-dg}else if(a===180){gx=-dg;gy=-db}else{gx=dg;gy=db}
+  gx=clamp(gx,-1,1);gy=clamp(gy,-1,1);
+  if(!tipDone){tipDone=true;body.classList.add("tipon");setTimeout(()=>body.classList.remove("tipon"),5500)}}
+function startGyro(){if(gOn||RM||!touch||typeof DeviceOrientationEvent==="undefined")return;gOn=true;addEventListener("deviceorientation",onTilt)}
+function askGyro(){                                                  /* iOS only: needs a tap to show its permission prompt */
+  if(!needAsk||gAsk||gOn||RM||!touch)return;gAsk=true;
+  DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")startGyro()}).catch(()=>{gAsk=false})}
+if(!needAsk)startGyro();
+addEventListener("click",askGyro);
+const recal=()=>{gCal=false;gx=gy=0};
+addEventListener("orientationchange",recal);if(screen.orientation)screen.orientation.addEventListener("change",recal);
+
+/* ---------- loop ---------- */
+let zoom=0,prev=performance.now()/1000,started=false,acc=0,nf=0;const t0=prev;
+const bp=new T.Vector3(),zp=new T.Vector3(),bl=new T.Vector3(0,.1,0),zl=new T.Vector3(),cp=new T.Vector3(),cl=new T.Vector3();
+function tick(){
+  requestAnimationFrame(tick);
+  const now=performance.now()/1000,raw=now-prev,dt=Math.min(.05,raw),time=now-t0;prev=now;
+  const want=pinned||(now-lastHit<.8);
+  if(want!==open)setOpen(want);
+  zoom+=((want?1:0)-zoom)*Math.min(1,dt*2.6);const e=zoom*zoom*(3-2*zoom);
+  const s=Math.min(1,dt*5);mx+=(clamp(tx+gx*1.4,-1.5,1.5)-mx)*s;my+=(clamp(ty+gy*1.4,-1.5,1.5)-my)*s;   /* smoothed parallax: mouse, finger or gyro */
+  const asp=camera.aspect,Dd=7.35/Math.min(1,asp*1.5),ZD=Dd*(asp<1?.62:.46);
+  bp.set(0,3.55,Dd);zp.set(0,4.15,ZD);bl.set(0,.30,0);zl.set(0,.78,0);     /* portrait: lift the lotus above the text */
+  cp.lerpVectors(bp,zp,e);cp.x+=mx*(.6-.45*e);cp.y-=my*(.3-.2*e);
+  cl.lerpVectors(bl,zl,e);camera.position.copy(cp);camera.lookAt(cl);
+  const k=Math.min(1,time/(RM?.8:2.8));uK.value=1-Math.pow(1-k,3);spin.scale.setScalar(.15+.85*uK.value);
+  spin.rotation.y+=dt*(RM?.2:.5-.38*e);
+  tilt.position.y=.68+Math.sin(time*.9)*.045;tilt.rotation.z=-.035+Math.sin(time*.6)*.018;
+  aura.material.opacity=(.55+.15*Math.sin(time*1.6))*uK.value;
+  dust.rotation.y=time*.07;stars.rotation.y=time*.006-mx*.04;stars.rotation.x=my*.03;   /* stars shift a little too, for depth */
+  renderer.render(scene,camera);
+  if(!started){started=true;body.classList.add("ready");setTimeout(()=>body.classList.add("hintok"),3200)}
+  /* slow phone? quietly lower the render resolution (never below 1x) */
+  if(time>3.5&&raw<.2&&++nf>0){acc+=raw;if(nf===40){if(acc/nf>.027&&PR>1){PR=Math.max(1,PR-.25);fit()}acc=0;nf=0}}}
+tick();
+})();
+</script>
+</body>
+</html>
